@@ -1,0 +1,264 @@
+<mujoco model="g1_37dof_minimal">
+  <compiler angle="radian" coordinate="local" inertiafromgeom="true" />
+
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="RK4" />
+
+  <default>
+    <default class="base">
+      <geom contype="1" conaffinity="1" friction="1 0.005 0.0001" rgba="0.7 0.7 0.7 1" />
+      <joint damping="0.05" armature="0.01" frictionloss="0.1" />
+    </default>
+    <default class="leg">
+      <joint damping="0.08" armature="0.01" frictionloss="0.2" />
+      <geom rgba="0.6 0.6 0.6 1" />
+    </default>
+    <default class="arm">
+      <joint damping="0.05" armature="0.005" frictionloss="0.1" />
+      <geom rgba="0.5 0.5 0.7 1" />
+    </default>
+    <default class="hand">
+      <joint damping="0.02" armature="0.002" frictionloss="0.05" />
+      <geom rgba="0.7 0.5 0.5 1" />
+    </default>
+  </default>
+
+  <worldbody>
+    <!-- floating base pelvis -->
+    <body name="g1" pos="0 0 1.0">
+      <joint name="floating_base_joint" type="free"/>
+      <geom name="pelvis" type="box" size="0.09 0.12 0.06" class="base" />
+
+      <!-- torso yaw only (waist_yaw) -->
+      <body name="torso_link" pos="0 0 0.1">
+        <joint name="torso_joint" type="hinge" axis="0 0 1" range="-2.618 2.618" class="base"/>
+        <geom type="box" size="0.09 0.12 0.12" class="base" />
+        <site name="imu" pos="0 0 0.12" size="0.01"/>
+
+        <!-- left leg: hip_pitch -> hip_roll -> hip_yaw -> knee -> ankle_pitch -> ankle_roll -->
+        <body name="left_hip_pitch_link" pos="0 0.06445 -0.1027">
+          <joint name="left_hip_pitch_joint" type="hinge" axis="0 1 0" range="-2.35 3.05" class="leg"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -0.07" size="0.04" class="leg"/>
+          <body name="left_hip_roll_link" pos="0 0.0523 0">
+            <joint name="left_hip_roll_joint" type="hinge" axis="1 0 0" range="-0.26 2.53" class="leg"/>
+            <geom type="capsule" fromto="0 0 0 0 0 -0.07" size="0.04" class="leg"/>
+            <body name="left_hip_yaw_link" pos="0.01966 -0.001214 -0.1241">
+              <joint name="left_hip_yaw_joint" type="hinge" axis="0 0 1" range="-2.75 2.75" class="leg"/>
+              <geom type="capsule" fromto="0 0 0 -0.08 0 -0.17" size="0.035" class="leg"/>
+              <body name="left_knee_link" pos="-0.078292 -0.001734 -0.177225">
+                <joint name="left_knee_joint" type="hinge" axis="0 1 0" range="-0.33489 2.5449" class="leg"/>
+                <geom type="capsule" fromto="0 0 0 0 0 -0.30" size="0.03" class="leg"/>
+                <body name="left_ankle_pitch_link" pos="0 0 -0.30007">
+                  <joint name="left_ankle_pitch_joint" type="hinge" axis="0 1 0" range="-0.68 0.73" class="leg"/>
+                  <geom type="capsule" fromto="0 0 0 0 0 -0.0176" size="0.028" class="leg"/>
+                  <body name="left_ankle_roll_link" pos="0 0 -0.017558">
+                    <joint name="left_ankle_roll_joint" type="hinge" axis="1 0 0" range="-0.2618 0.2618" class="leg"/>
+                    <geom name="left_foot" type="box" size="0.06 0.025 0.01" pos="0.03 0 -0.03"/>
+                    <site name="left_foot_contact" pos="0.03 0 -0.04" size="0.012"/>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+
+        <!-- right leg (mirrored) -->
+        <body name="right_hip_pitch_link" pos="0 -0.06445 -0.1027">
+          <joint name="right_hip_pitch_joint" type="hinge" axis="0 1 0" range="-2.35 3.05" class="leg"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -0.07" size="0.04" class="leg"/>
+          <body name="right_hip_roll_link" pos="0 -0.0523 0">
+            <joint name="right_hip_roll_joint" type="hinge" axis="1 0 0" range="-2.53 0.26" class="leg"/>
+            <geom type="capsule" fromto="0 0 0 0 0 -0.07" size="0.04" class="leg"/>
+            <body name="right_hip_yaw_link" pos="0.01966 0.001214 -0.1241">
+              <joint name="right_hip_yaw_joint" type="hinge" axis="0 0 1" range="-2.75 2.75" class="leg"/>
+              <geom type="capsule" fromto="0 0 0 -0.08 0 -0.17" size="0.035" class="leg"/>
+              <body name="right_knee_link" pos="-0.078292 0.001734 -0.177225">
+                <joint name="right_knee_joint" type="hinge" axis="0 1 0" range="-0.33489 2.5449" class="leg"/>
+                <geom type="capsule" fromto="0 0 0 0 0 -0.30" size="0.03" class="leg"/>
+                <body name="right_ankle_pitch_link" pos="0 0 -0.30007">
+                  <joint name="right_ankle_pitch_joint" type="hinge" axis="0 1 0" range="-0.68 0.73" class="leg"/>
+                  <geom type="capsule" fromto="0 0 0 0 0 -0.0176" size="0.028" class="leg"/>
+                  <body name="right_ankle_roll_link" pos="0 0 -0.017558">
+                    <joint name="right_ankle_roll_joint" type="hinge" axis="1 0 0" range="-0.2618 0.2618" class="leg"/>
+                    <geom name="right_foot" type="box" size="0.06 0.025 0.01" pos="0.03 0 -0.03"/>
+                    <site name="right_foot_contact" pos="0.03 0 -0.04" size="0.012"/>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+
+        <!-- left arm: shoulder_pitch -> shoulder_roll -> shoulder_yaw -> elbow_pitch -> elbow_roll -->
+        <body name="left_shoulder_pitch_link" pos="-0.0025 0.10396 0.25928" quat="0.984239 0.176836 0 0">
+          <joint name="left_shoulder_pitch_joint" type="hinge" axis="0 1 0" range="-2.9671 2.7925" class="arm"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -0.08" size="0.03" class="arm"/>
+          <body name="left_shoulder_roll_link" pos="0 0.052 0">
+            <joint name="left_shoulder_roll_joint" type="hinge" axis="1 0 0" range="-1.5882 2.2515" class="arm"/>
+            <geom type="capsule" fromto="0 0 0 0 0 -0.08" size="0.028" class="arm"/>
+            <body name="left_shoulder_yaw_link" pos="-0.00354 0.0062424 -0.1032">
+              <joint name="left_shoulder_yaw_joint" type="hinge" axis="0 0 1" range="-2.618 2.618" class="arm"/>
+              <geom type="capsule" fromto="0 0 0 0 0 -0.08" size="0.025" class="arm"/>
+              <body name="left_elbow_pitch_link" pos="0 0 -0.0855">
+                <joint name="left_elbow_pitch_joint" type="hinge" axis="0 1 0" range="-0.2268 3.4208" class="arm"/>
+                <geom type="capsule" fromto="0 0 0 0.10 0 0" size="0.02" class="arm"/>
+                <body name="left_elbow_roll_link" pos="0.1 0 0">
+                  <joint name="left_elbow_roll_joint" type="hinge" axis="1 0 0" range="-2.0943 2.0943" class="arm"/>
+                  <geom type="capsule" fromto="0 0 0 0.08 0 0" size="0.018" class="arm"/>
+                  <!-- palm fixed -->
+                  <body name="left_palm_link" pos="0.12 0 0">
+                    <geom type="box" size="0.03 0.02 0.01" class="arm"/>
+                    <!-- 7 finger joints: zero -> one -> two, and three->four, five->six -->
+                    <body name="left_zero_link" pos="0 0 0.05">
+                      <joint name="left_zero_joint" type="hinge" axis="0 1 0" range="-0.523598 0.523598" class="hand"/>
+                      <geom type="capsule" fromto="0 0 0 0 0.02 0" size="0.007" class="hand"/>
+                      <body name="left_one_link" pos="0 -0.0188 0">
+                        <joint name="left_one_joint" type="hinge" axis="0 0 1" range="-0.9999999 1.2" class="hand"/>
+                        <geom type="capsule" fromto="0 0 0 0 0.02 0" size="0.006" class="hand"/>
+                        <body name="left_two_link" pos="0 -0.0431 0">
+                          <joint name="left_two_joint" type="hinge" axis="0 0 1" range="0 1.84" class="hand"/>
+                          <geom type="capsule" fromto="0 0 0 0 0.02 0" size="0.006" class="hand"/>
+                        </body>
+                      </body>
+                    </body>
+                    <body name="left_three_link" pos="-0.02395 0.004 0.085">
+                      <joint name="left_three_joint" type="hinge" axis="0 0 1" range="-1.84 0.3" class="hand"/>
+                      <geom type="capsule" fromto="0 0 0 0 0.02 0" size="0.006" class="hand"/>
+                      <body name="left_four_link" pos="0.0471 -0.0036 0">
+                        <joint name="left_four_joint" type="hinge" axis="0 0 1" range="-1.84 0" class="hand"/>
+                        <geom type="capsule" fromto="0 0 0 0 0.02 0" size="0.006" class="hand"/>
+                      </body>
+                    </body>
+                    <body name="left_five_link_root" pos="0.02395 0.004 0.085">
+                      <joint name="left_five_joint" type="hinge" axis="0 0 1" range="-1.84 0.3" class="hand"/>
+                      <geom type="capsule" fromto="0 0 0 0 0.02 0" size="0.006" class="hand"/>
+                      <body name="left_six_link" pos="0.0471 -0.0036 0">
+                        <joint name="left_six_joint" type="hinge" axis="0 0 1" range="-1.84 0" class="hand"/>
+                        <geom type="capsule" fromto="0 0 0 0 0.02 0" size="0.006" class="hand"/>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+
+        <!-- right arm (mirrored) -->
+        <body name="right_shoulder_pitch_link" pos="-0.0025 -0.10396 0.25928" quat="0.984239 -0.176836 0 0">
+          <joint name="right_shoulder_pitch_joint" type="hinge" axis="0 1 0" range="-2.9671 2.7925" class="arm"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -0.08" size="0.03" class="arm"/>
+          <body name="right_shoulder_roll_link" pos="0 -0.052 0">
+            <joint name="right_shoulder_roll_joint" type="hinge" axis="1 0 0" range="-2.2515 1.5882" class="arm"/>
+            <geom type="capsule" fromto="0 0 0 0 0 -0.08" size="0.028" class="arm"/>
+            <body name="right_shoulder_yaw_link" pos="-0.00354 -0.0062424 -0.1032">
+              <joint name="right_shoulder_yaw_joint" type="hinge" axis="0 0 1" range="-2.618 2.618" class="arm"/>
+              <geom type="capsule" fromto="0 0 0 0 0 -0.08" size="0.025" class="arm"/>
+              <body name="right_elbow_pitch_link" pos="0 0 -0.0855">
+                <joint name="right_elbow_pitch_joint" type="hinge" axis="0 1 0" range="-0.2268 3.4208" class="arm"/>
+                <geom type="capsule" fromto="0 0 0 0.10 0 0" size="0.02" class="arm"/>
+                <body name="right_elbow_roll_link" pos="0.1 0 0">
+                  <joint name="right_elbow_roll_joint" type="hinge" axis="1 0 0" range="-2.0943 2.0943" class="arm"/>
+                  <geom type="capsule" fromto="0 0 0 0.08 0 0" size="0.018" class="arm"/>
+                  <body name="right_palm_link" pos="0.12 0 0">
+                    <geom type="box" size="0.03 0.02 0.01" class="arm"/>
+                    <body name="right_zero_link" pos="0 0 0.05">
+                      <joint name="right_zero_joint" type="hinge" axis="0 1 0" range="-0.523598 0.523598" class="hand"/>
+                      <geom type="capsule" fromto="0 0 0 0 0.02 0" size="0.007" class="hand"/>
+                      <body name="right_one_link" pos="0 0.0188 0">
+                        <joint name="right_one_joint" type="hinge" axis="0 0 1" range="-1.2 0.9999999" class="hand"/>
+                        <geom type="capsule" fromto="0 0 0 0 0.02 0" size="0.006" class="hand"/>
+                        <body name="right_two_link" pos="0 0.0431 0">
+                          <joint name="right_two_joint" type="hinge" axis="0 0 1" range="-1.84 0" class="hand"/>
+                          <geom type="capsule" fromto="0 0 0 0 0.02 0" size="0.006" class="hand"/>
+                        </body>
+                      </body>
+                    </body>
+                    <body name="right_three_link" pos="-0.02395 -0.004 0.085">
+                      <joint name="right_three_joint" type="hinge" axis="0 0 1" range="-0.3 1.84" class="hand"/>
+                      <geom type="capsule" fromto="0 0 0 0 0.02 0" size="0.006" class="hand"/>
+                      <body name="right_four_link" pos="0.0471 0.0036 0">
+                        <joint name="right_four_joint" type="hinge" axis="0 0 1" range="0 1.84" class="hand"/>
+                        <geom type="capsule" fromto="0 0 0 0 0.02 0" size="0.006" class="hand"/>
+                      </body>
+                    </body>
+                    <body name="right_five_link_root" pos="0.02395 -0.004 0.085">
+                      <joint name="right_five_joint" type="hinge" axis="0 0 1" range="-0.3 1.84" class="hand"/>
+                      <geom type="capsule" fromto="0 0 0 0 0.02 0" size="0.006" class="hand"/>
+                      <body name="right_six_link" pos="0.0471 0.0036 0">
+                        <joint name="right_six_joint" type="hinge" axis="0 0 1" range="0 1.84" class="hand"/>
+                        <geom type="capsule" fromto="0 0 0 0 0.02 0" size="0.006" class="hand"/>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <!-- Legs torque-like motors -->
+    <motor name="left_hip_pitch" joint="left_hip_pitch_joint" ctrlrange="-88 88" />
+    <motor name="left_hip_roll" joint="left_hip_roll_joint" ctrlrange="-88 88" />
+    <motor name="left_hip_yaw" joint="left_hip_yaw_joint" ctrlrange="-88 88" />
+    <motor name="left_knee" joint="left_knee_joint" ctrlrange="-139 139" />
+    <motor name="left_ankle_pitch" joint="left_ankle_pitch_joint" ctrlrange="-50 50" />
+    <motor name="left_ankle_roll" joint="left_ankle_roll_joint" ctrlrange="-50 50" />
+
+    <motor name="right_hip_pitch" joint="right_hip_pitch_joint" ctrlrange="-88 88" />
+    <motor name="right_hip_roll" joint="right_hip_roll_joint" ctrlrange="-88 88" />
+    <motor name="right_hip_yaw" joint="right_hip_yaw_joint" ctrlrange="-88 88" />
+    <motor name="right_knee" joint="right_knee_joint" ctrlrange="-139 139" />
+    <motor name="right_ankle_pitch" joint="right_ankle_pitch_joint" ctrlrange="-50 50" />
+    <motor name="right_ankle_roll" joint="right_ankle_roll_joint" ctrlrange="-50 50" />
+
+    <!-- Torso yaw only -->
+    <motor name="torso_yaw" joint="torso_joint" ctrlrange="-88 88" />
+
+    <!-- Arms -->
+    <motor name="left_shoulder_pitch" joint="left_shoulder_pitch_joint" ctrlrange="-25 25" />
+    <motor name="left_shoulder_roll" joint="left_shoulder_roll_joint" ctrlrange="-25 25" />
+    <motor name="left_shoulder_yaw" joint="left_shoulder_yaw_joint" ctrlrange="-25 25" />
+    <motor name="left_elbow_pitch" joint="left_elbow_pitch_joint" ctrlrange="-25 25" />
+    <motor name="left_elbow_roll" joint="left_elbow_roll_joint" ctrlrange="-25 25" />
+
+    <motor name="right_shoulder_pitch" joint="right_shoulder_pitch_joint" ctrlrange="-25 25" />
+    <motor name="right_shoulder_roll" joint="right_shoulder_roll_joint" ctrlrange="-25 25" />
+    <motor name="right_shoulder_yaw" joint="right_shoulder_yaw_joint" ctrlrange="-25 25" />
+    <motor name="right_elbow_pitch" joint="right_elbow_pitch_joint" ctrlrange="-25 25" />
+    <motor name="right_elbow_roll" joint="right_elbow_roll_joint" ctrlrange="-25 25" />
+
+    <!-- Hands: small control range -->
+    <motor name="left_zero_m" joint="left_zero_joint" ctrlrange="-5 5" />
+    <motor name="left_one_m" joint="left_one_joint" ctrlrange="-5 5" />
+    <motor name="left_two_m" joint="left_two_joint" ctrlrange="-5 5" />
+    <motor name="left_three_m" joint="left_three_joint" ctrlrange="-5 5" />
+    <motor name="left_four_m" joint="left_four_joint" ctrlrange="-5 5" />
+    <motor name="left_five_m" joint="left_five_joint" ctrlrange="-5 5" />
+    <motor name="left_six_m" joint="left_six_joint" ctrlrange="-5 5" />
+
+    <motor name="right_zero_m" joint="right_zero_joint" ctrlrange="-5 5" />
+    <motor name="right_one_m" joint="right_one_joint" ctrlrange="-5 5" />
+    <motor name="right_two_m" joint="right_two_joint" ctrlrange="-5 5" />
+    <motor name="right_three_m" joint="right_three_joint" ctrlrange="-5 5" />
+    <motor name="right_four_m" joint="right_four_joint" ctrlrange="-5 5" />
+    <motor name="right_five_m" joint="right_five_joint" ctrlrange="-5 5" />
+    <motor name="right_six_m" joint="right_six_joint" ctrlrange="-5 5" />
+  </actuator>
+
+  <contact>
+    <exclude body1="left_hip_pitch_link" body2="right_hip_pitch_link"/>
+    <exclude body1="left_hip_pitch_link" body2="torso_link"/>
+    <exclude body1="right_hip_pitch_link" body2="torso_link"/>
+  </contact>
+
+  <sensor>
+    <framequat name="imu_quat" objtype="site" objname="imu" />
+    <gyro name="imu_gyro" site="imu" />
+    <accelerometer name="imu_acc" site="imu" />
+  </sensor>
+</mujoco> 
